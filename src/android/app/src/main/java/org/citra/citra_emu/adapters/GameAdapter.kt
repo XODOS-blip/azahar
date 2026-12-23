@@ -117,20 +117,8 @@ class GameAdapter(
         }
         lastClickTime = SystemClock.elapsedRealtime()
 
-        val holder = view.tag as GameViewHolder
-        gameExists(holder)
-
-        val preferences =
-            PreferenceManager.getDefaultSharedPreferences(CitraApplication.appContext)
-        preferences.edit()
-            .putLong(
-                holder.game.keyLastPlayedTime,
-                System.currentTimeMillis()
-            )
-            .apply()
-
-        val action = HomeNavigationDirections.actionGlobalEmulationActivity(holder.game)
-        view.findNavController().navigate(action)
+        // Tocar un juego abre su ficha (Jugar, Trucos, Ajustes)
+        onLongClick(view)
     }
 
     /**
@@ -534,6 +522,10 @@ class GameAdapter(
         GameIconUtils.loadGameIcon(activity, game, bottomSheetView.findViewById(R.id.game_icon))
 
         bottomSheetView.findViewById<MaterialButton>(R.id.about_game_play).setOnClickListener {
+            preferences.edit {
+                putLong(holder.game.keyLastPlayedTime, System.currentTimeMillis())
+            }
+            bottomSheetDialog.dismiss()
             val action = HomeNavigationDirections.actionGlobalEmulationActivity(holder.game)
             view.findNavController().navigate(action)
         }
